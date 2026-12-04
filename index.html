@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FREEDOX – Free the Spider | Stack, DFS &amp; Backtracking Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="home-screen" class="screen home-screen active" aria-label="Home Screen">
+      <div class="home-card">
+        <div class="home-badge-row">
+          <span class="concept-pill pill-green">Stack (LIFO)</span>
+          <span class="concept-pill pill-orange">Depth-First Search (DFS)</span>
+          <span class="concept-pill pill-amber">Backtracking</span>
+        </div>
+
+        <h1 class="home-title">FREEDOX</h1>
+        <p class="home-subtitle">FREE THE SPIDER</p>
+
+        <div class="home-spider-stage" aria-hidden="true">
+          <div class="web-thread"></div>
+          <svg class="cute-spider home-spider" viewBox="0 0 120 100" width="160" height="134">
+            <!-- Left legs -->
+            <path class="leg leg-l1" d="M40 48 Q20 30 10 42" />
+            <path class="leg leg-l2" d="M38 56 Q14 50 8 64" />
+            <path class="leg leg-l3" d="M40 64 Q18 70 14 84" />
+            <path class="leg leg-l4" d="M44 70 Q28 84 26 94" />
+            <!-- Right legs -->
+            <path class="leg leg-r1" d="M80 48 Q100 30 110 42" />
+            <path class="leg leg-r2" d="M82 56 Q106 50 112 64" />
+            <path class="leg leg-r3" d="M80 64 Q102 70 106 84" />
+            <path class="leg leg-r4" d="M76 70 Q92 84 94 94" />
+            <!-- Abdomen & Head -->
+            <ellipse cx="60" cy="40" rx="20" ry="16" fill="#2b262d" />
+            <circle cx="60" cy="60" r="22" fill="#1e1a20" />
+            <!-- Cute eyes -->
+            <circle cx="51" cy="56" r="6.5" fill="#ffffff" />
+            <circle cx="69" cy="56" r="6.5" fill="#ffffff" />
+            <circle cx="52.5" cy="56" r="3.4" fill="#1e1a20" />
+            <circle cx="70.5" cy="56" r="3.4" fill="#1e1a20" />
+            <circle cx="54" cy="54.2" r="1.4" fill="#ffffff" />
+            <circle cx="72" cy="54.2" r="1.4" fill="#ffffff" />
+            <!-- Rosy cheeks & smile -->
+            <ellipse cx="44" cy="64" rx="3.5" ry="2.2" fill="#ff8fa3" opacity="0.8" />
+            <ellipse cx="76" cy="64" rx="3.5" ry="2.2" fill="#ff8fa3" opacity="0.8" />
+            <path d="M53 67 Q60 73 67 67" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <p class="home-intro">
+          Oh no! A friendly little spider is trapped at entrance <strong>A (0,0)</strong> of a wooden maze.
+          Help guide it safely to freedom at exit <strong>B</strong> using a real <strong>Stack</strong>,
+          <strong>Depth-First Search (DFS)</strong>, and <strong>Backtracking</strong> whenever it hits a dead end!
+        </p>
+
+        <div class="home-actions">
+          <button id="play-game-btn" class="btn btn-primary btn-lg" type="button">
+            ▶ PLAY GAME
+          </button>
+          <button id="home-howto-btn" class="btn btn-secondary btn-lg" type="button">
+            ? HOW TO PLAY
+          </button>
+        </div>
+
+        <a href="#learn-section" class="home-learn-link" id="home-learn-btn">
+          ↓ Read the Stack, DFS &amp; Backtracking Guide
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN GAME SCREEN ==================== -->
+    <section id="game-screen" class="screen game-screen" aria-label="Main Game Interface">
+      <div class="game-frame">
+        <!-- Top Bar -->
+        <header class="game-header">
+          <div class="header-left">
+            <button id="back-home-btn" class="btn btn-pill" type="button">HOME SCREEN</button>
+            <label class="maze-select-wrap" for="maze-select">
+              <span>Maze:</span>
+              <select id="maze-select" aria-label="Choose maze">
+                <option value="classic">Classic Freedox (6×6)</option>
+                <option value="spiral">Branching Web (6×6)</option>
+                <option value="cavern">Deep Cavern (7×7)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="header-title-pill">FREEDOX</div>
+
+          <div class="header-right">
+            <button id="game-howto-btn" class="btn btn-pill" type="button">? RULES</button>
+            <a href="#learn-section" class="btn btn-pill">LEARN DSA</a>
+          </div>
+        </header>
+
+        <!-- Main Two-Column Board -->
+        <main class="game-workspace">
+          <!-- LEFT: Maze Area -->
+          <div class="maze-panel">
+            <div class="maze-legend">
+              <span class="legend-item"><span class="dot dot-a"></span> Start A</span>
+              <span class="legend-item"><span class="dot dot-b"></span> Exit B</span>
+              <span class="legend-item"><span class="dot dot-path"></span> Stack Path</span>
+              <span class="legend-item"><span class="dot dot-dead"></span> Dead End (Popped)</span>
+            </div>
+
+            <div class="maze-board-outer">
+              <div id="y-axis-labels" class="axis-labels y-axis" aria-hidden="true"></div>
+              <div class="maze-board-center">
+                <div class="maze-wood-frame">
+                  <div id="maze-grid" class="maze-grid" role="grid" aria-label="Maze grid">
+                    <!-- Cells rendered by JS -->
+                    <svg id="path-svg" class="path-svg" aria-hidden="true"></svg>
+                    <div id="spider-actor" class="spider-actor" aria-label="Spider">
+                      <svg class="cute-spider board-spider" viewBox="0 0 120 100">
+                        <path class="leg leg-l1" d="M40 48 Q20 30 10 42" />
+                        <path class="leg leg-l2" d="M38 56 Q14 50 8 64" />
+                        <path class="leg leg-l3" d="M40 64 Q18 70 14 84" />
+                        <path class="leg leg-l4" d="M44 70 Q28 84 26 94" />
+                        <path class="leg leg-r1" d="M80 48 Q100 30 110 42" />
+                        <path class="leg leg-r2" d="M82 56 Q106 50 112 64" />
+                        <path class="leg leg-r3" d="M80 64 Q102 70 106 84" />
+                        <path class="leg leg-r4" d="M76 70 Q92 84 94 94" />
+                        <ellipse cx="60" cy="40" rx="20" ry="16" fill="#2b262d" />
+                        <circle cx="60" cy="60" r="22" fill="#1e1a20" />
+                        <circle cx="51" cy="56" r="6.5" fill="#ffffff" />
+                        <circle cx="69" cy="56" r="6.5" fill="#ffffff" />
+                        <circle cx="52.5" cy="56" r="3.4" fill="#1e1a20" />
+                        <circle cx="70.5" cy="56" r="3.4" fill="#1e1a20" />
+                        <circle cx="54" cy="54.2" r="1.4" fill="#ffffff" />
+                        <circle cx="72" cy="54.2" r="1.4" fill="#ffffff" />
+                        <ellipse cx="44" cy="64" rx="3.5" ry="2.2" fill="#ff8fa3" opacity="0.8" />
+                        <ellipse cx="76" cy="64" rx="3.5" ry="2.2" fill="#ff8fa3" opacity="0.8" />
+                        <path d="M53 67 Q60 73 67 67" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div id="x-axis-labels" class="axis-labels x-axis" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- Controls Bar under Maze -->
+            <div class="controls-card">
+              <div class="controls-buttons">
+                <button id="start-btn" class="btn btn-start" type="button">▶ START</button>
+                <button id="pause-btn" class="btn btn-pause" type="button" disabled>⏸ PAUSE</button>
+                <button id="step-btn" class="btn btn-step" type="button">⏭ STEP</button>
+                <button id="reset-btn" class="btn btn-reset" type="button">↺ RESET</button>
+              </div>
+              <div class="speed-control">
+                <label for="speed-slider">SPEED:</label>
+                <input id="speed-slider" type="range" min="1" max="5" step="1" value="3" />
+                <span id="speed-label" class="speed-badge">1x</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Stack Visualization & Game Info -->
+          <aside class="side-panel">
+            <!-- Stack Panel -->
+            <div class="stack-card">
+              <div class="stack-header-pill">STACK (LIFO)</div>
+
+              <div id="stack-op-banner" class="stack-op-banner idle">
+                Ready at A (0,0)
+              </div>
+
+              <div class="stack-box-wrap">
+                <div id="stack-list" class="stack-list" aria-live="polite">
+                  <div class="stack-empty-hint">
+                    Stack is empty.<br />Click <strong>START</strong> or <strong>STEP</strong>!
+                  </div>
+                </div>
+              </div>
+
+              <div class="op-indicators">
+                <div id="push-indicator" class="op-pill op-push">PUSH</div>
+                <div id="pop-indicator" class="op-pill op-pop">POP</div>
+              </div>
+            </div>
+
+            <!-- Game Stats & Status -->
+            <div class="stats-card">
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <span class="stat-label">MOVES</span>
+                  <strong id="stat-moves" class="stat-value">0</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">PUSH</span>
+                  <strong id="stat-pushes" class="stat-value text-green">0</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">POP</span>
+                  <strong id="stat-pops" class="stat-value text-red">0</strong>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">DEAD ENDS</span>
+                  <strong id="stat-deadends" class="stat-value text-red">0</strong>
+                </div>
+              </div>
+
+              <div class="status-box">
+                <span class="status-tag">STATUS:</span>
+                <p id="game-status-text" class="status-text">
+                  Spider is waiting at start cell A (0,0). Press START or STEP to push A onto the stack.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== EDUCATIONAL SECTION ==================== -->
+    <section id="learn-section" class="learn-section" aria-label="Educational Guide">
+      <div class="learn-container">
+        <div class="learn-header">
+          <span class="concept-pill pill-green">COMPUTER SCIENCE GUIDE</span>
+          <h2>How FREEDOX Works: Stack, DFS &amp; Backtracking</h2>
+          <p>Every move the spider makes is powered by a real <strong>Stack</strong> data structure.</p>
+        </div>
+
+        <div class="learn-grid">
+          <article class="learn-card">
+            <h3>1. What is a Stack?</h3>
+            <p>
+              A <strong>Stack</strong> is a linear data structure that stores items on top of each other—just
+              like a stack of plates. You can only add or remove from the very <strong>TOP</strong>.
+            </p>
+          </article>
+
+          <article class="learn-card">
+            <h3>2. What is PUSH?</h3>
+            <p>
+              <strong>PUSH</strong> adds a new item onto the <strong>TOP</strong> of the stack. In FREEDOX,
+              whenever the spider moves forward into a valid unvisited cell, its coordinates are
+              <strong>PUSHed</strong> onto the stack.
+            </p>
+          </article>
+
+          <article class="learn-card">
+            <h3>3. What is POP?</h3>
+            <p>
+              <strong>POP</strong> removes the topmost item from the stack. When the spider hits a
+              <strong>dead end</strong> (no unvisited open neighbors), that cell is marked red and
+              <strong>POPped</strong> off the stack.
+            </p>
+          </article>
+
+          <article class="learn-card">
+            <h3>4. What is DFS?</h3>
+            <p>
+              <strong>Depth-First Search (DFS)</strong> explores one branch as far as possible before
+              turning back. Using a stack lets the algorithm remember the exact path it took so far.
+            </p>
+          </article>
+
+          <article class="learn-card">
+            <h3>5. What is Backtracking?</h3>
+            <p>
+              <strong>Backtracking</strong> happens after a POP: the spider looks at the new
+              <strong>TOP</strong> of the stack and steps backward to that previous cell to try another
+              unvisited branch.
+            </p>
+          </article>
+
+          <article class="learn-card">
+            <h3>6. Why LIFO (Last In, First Out)?</h3>
+            <p>
+              The <strong>last</strong> cell the spider entered is always the <strong>first</strong> cell
+              it must leave when backtracking from a dead end. When the spider reaches exit <strong>B</strong>,
+              the items remaining in the stack form the exact path from <strong>A</strong> to <strong>B</strong>!
+            </p>
+          </article>
+        </div>
+
+        <!-- Worked Stack Trace Example -->
+        <div class="example-trace-card">
+          <h3>Example: Stack Changes During the Game</h3>
+          <p class="example-intro">
+            Suppose the spider starts at <code>A (0,0)</code> and explores cells before hitting a dead end at <code>(2,1)</code>:
+          </p>
+          <div class="trace-steps">
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH A(0,0)</span>
+              <span class="trace-stack">Stack: [ <strong>A(0,0)</strong> ]</span>
+            </div>
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH (0,1)</span>
+              <span class="trace-stack">Stack: [ A(0,0), <strong>(0,1)</strong> ]</span>
+            </div>
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH (0,2)</span>
+              <span class="trace-stack">Stack: [ A(0,0), (0,1), <strong>(0,2)</strong> ]</span>
+            </div>
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH (1,2)</span>
+              <span class="trace-stack">Stack: [ A(0,0), (0,1), (0,2), <strong>(1,2)</strong> ]</span>
+            </div>
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH (1,1)</span>
+              <span class="trace-stack">Stack: [ A(0,0), (0,1), (0,2), (1,2), <strong>(1,1)</strong> ]</span>
+            </div>
+            <div class="trace-step">
+              <span class="trace-badge badge-push">PUSH (2,1)</span>
+              <span class="trace-stack">Stack: [ ..., (1,1), <strong>(2,1)</strong> ] ← Dead end!</span>
+            </div>
+            <div class="trace-step trace-step-pop">
+              <span class="trace-badge badge-pop">POP (2,1)</span>
+              <span class="trace-stack">Marked red! Backtrack to TOP → <strong>(1,1)</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== HOW TO PLAY MODAL ==================== -->
+  <div id="howto-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+    <div class="modal-card">
+      <button id="close-howto-btn" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      <h2 id="howto-title">How to Play FREEDOX</h2>
+      <ol class="rules-list">
+        <li>
+          <strong>Start at A:</strong> The spider begins at entrance <strong>A (0,0)</strong> and
+          <strong>PUSHes</strong> its coordinates onto the stack.
+        </li>
+        <li>
+          <strong>Check TOP of Stack:</strong> The algorithm inspects the cell at the <strong>TOP</strong>
+          of the stack for an adjacent cell (Down, Up, Right, or Left) with no wall and not yet visited.
+        </li>
+        <li>
+          <strong>Move Forward &amp; PUSH:</strong> If a valid unvisited neighbor exists, the spider moves
+          there, marks it visited, and <strong>PUSHes</strong> it onto the stack.
+        </li>
+        <li>
+          <strong>Dead End &amp; POP (Backtrack):</strong> If no unvisited neighbor exists, the cell turns
+          <span class="text-red"><strong>red (POPPED)</strong></span>, is <strong>POPped</strong> off the
+          stack, and the spider backtracks to the new <strong>TOP</strong> cell.
+        </li>
+        <li>
+          <strong>Escape at B:</strong> When the spider reaches exit <strong>B</strong>, the remaining cells
+          in the stack show the exact winning path!
+        </li>
+      </ol>
+      <div class="modal-tip">
+        💡 <strong>Tip:</strong> Use <strong>STEP</strong> mode to watch one PUSH or POP operation at a time!
+      </div>
+      <div class="modal-actions">
+        <button id="howto-play-btn" class="btn btn-primary" type="button">Got It — Let's Play!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WINNING MODAL ==================== -->
+  <div id="win-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+    <div class="modal-card win-card">
+      <button id="close-win-btn" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      <div class="confetti-row" aria-hidden="true">🎉 ⭐ 🕸️ ⭐ 🎉</div>
+      <h2 id="win-title" class="win-title">HOORAY! THE SPIDER IS FREE!</h2>
+
+      <div class="win-spider-wrap" aria-hidden="true">
+        <svg class="cute-spider win-spider" viewBox="0 0 120 100" width="110" height="92">
+          <path class="leg leg-l1" d="M40 48 Q16 20 8 30" />
+          <path class="leg leg-l2" d="M38 56 Q14 44 8 56" />
+          <path class="leg leg-l3" d="M40 64 Q18 70 14 84" />
+          <path class="leg leg-l4" d="M44 70 Q28 84 26 94" />
+          <path class="leg leg-r1" d="M80 48 Q104 20 112 30" />
+          <path class="leg leg-r2" d="M82 56 Q106 44 112 56" />
+          <path class="leg leg-r3" d="M80 64 Q102 70 106 84" />
+          <path class="leg leg-r4" d="M76 70 Q92 84 94 94" />
+          <ellipse cx="60" cy="40" rx="20" ry="16" fill="#2b262d" />
+          <circle cx="60" cy="60" r="22" fill="#1e1a20" />
+          <circle cx="51" cy="56" r="6.5" fill="#ffffff" />
+          <circle cx="69" cy="56" r="6.5" fill="#ffffff" />
+          <circle cx="52.5" cy="55" r="3.4" fill="#1e1a20" />
+          <circle cx="70.5" cy="55" r="3.4" fill="#1e1a20" />
+          <circle cx="54" cy="53.5" r="1.4" fill="#ffffff" />
+          <circle cx="72" cy="53.5" r="1.4" fill="#ffffff" />
+          <ellipse cx="44" cy="64" rx="3.8" ry="2.4" fill="#ff8fa3" opacity="0.9" />
+          <ellipse cx="76" cy="64" rx="3.8" ry="2.4" fill="#ff8fa3" opacity="0.9" />
+          <path d="M51 66 Q60 76 69 66" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="win-stats-grid">
+        <div class="win-stat">
+          <span>Total Moves</span>
+          <strong id="win-moves">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>PUSH Ops</span>
+          <strong id="win-pushes" class="text-green">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>POP Ops</span>
+          <strong id="win-pops" class="text-red">0</strong>
+        </div>
+        <div class="win-stat">
+          <span>Dead Ends</span>
+          <strong id="win-deadends" class="text-red">0</strong>
+        </div>
+      </div>
+
+      <div class="win-path-box">
+        <div class="win-path-label">Final Successful Path Stored in Stack (<span id="win-path-len">0</span> cells):</div>
+        <div id="win-path-list" class="win-path-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="play-again-btn" class="btn btn-primary btn-lg" type="button">↻ PLAY AGAIN</button>
+        <button id="view-maze-btn" class="btn btn-secondary" type="button">Inspect Maze &amp; Stack</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
